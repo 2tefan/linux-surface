@@ -226,8 +226,14 @@ _package-headers() {
   find . -name 'Kconfig*' -exec install -Dm644 {} "$builddir/{}" \;
 
   echo "Installing Rust files..."
-  install -Dt "$builddir/rust" -m644 rust/*.rmeta
-  install -Dt "$builddir/rust" rust/*.so
+  mkdir -p "$builddir/rust"
+
+  if compgen -G "rust/*.rmeta" > /dev/null; then
+    install -m644 -t "$builddir/rust" rust/*.rmeta
+  fi
+  if compgen -G "rust/*.so" > /dev/null; then
+    install -t "$builddir/rust" rust/*.so
+  fi
 
   echo "Installing unstripped VDSO..."
   make INSTALL_MOD_PATH="$pkgdir/usr" vdso_install \
